@@ -1,4 +1,5 @@
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -37,3 +38,13 @@ def test_pinned_release_tools():
     tools = (artifacts.ROOT / "packaging/requirements-dev.txt").read_text().splitlines()
     for name in ("build", "setuptools", "wheel", "twine"):
         assert any(line.startswith(name + "==") for line in tools)
+
+
+def test_package_repository_links_agree():
+    project = tomllib.loads((artifacts.ROOT / "pyproject.toml").read_text())["project"]
+    urls = project["urls"]
+    assert urls["Homepage"] == urls["Repository"]
+    assert urls["Issues"] == urls["Repository"] + "/issues"
+    assert artifacts.manifest()["repository"] == {
+        "type": "git", "url": f"git+{urls['Repository']}.git"
+    }

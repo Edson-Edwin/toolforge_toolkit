@@ -198,7 +198,9 @@ def test_workflow_permissions_and_activation():
         assert jobs[registry_name]["permissions"]["id-token"] == "write"
         assert jobs[registry_name]["environment"] == registry_name
         assert "id-token" not in jobs[f"verify-{registry_name}"]["permissions"]
-    assert "2.0.0" in jobs["npm"]["steps"][-1]["run"]
+    publish = jobs["npm"]["steps"][-1]["run"]
+    assert "2.0.0" in publish
+    assert publish.index("11.5.1") < publish.index("npm publish")
     validation = (workflows / "package-tests.yml").read_text()
     ci = yaml.load(validation, Loader=yaml.BaseLoader)
     assert ci["permissions"] == {"contents": "read"}
@@ -391,6 +393,7 @@ def test_candidate_cross_platform_matrix():
     jobs = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]
     installs = jobs["install"]["strategy"]["matrix"]
     assert "3.9" in installs["python"]
+    assert jobs["install"]["runs-on"] == "${{ matrix.python == '3.9' && 'ubuntu-24.04' || matrix.os }}"
     assert any(cell["os"] == "windows-latest" for cell in installs["include"])
     images = jobs["linux"]["strategy"]["matrix"]["image"]
     assert {image.split(":")[0] for image in images} == {

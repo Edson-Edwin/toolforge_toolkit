@@ -22,6 +22,11 @@ dependencies = [
     "PyYAML>=6.0; python_version >= '3.10'",
 ]
 
+[project.urls]
+Homepage = "https://github.com/angrezichatterbox/toolforge_toolkit"
+Repository = "https://github.com/angrezichatterbox/toolforge_toolkit"
+Issues = "https://github.com/angrezichatterbox/toolforge_toolkit/issues"
+
 [project.scripts]
 deployr = "deployr.launcher:main"
 

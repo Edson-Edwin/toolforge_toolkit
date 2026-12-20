@@ -173,6 +173,11 @@ jobs:
             echo "Owner must publish the verified archived tgz manually. See packaging/RELEASING.md." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          npm_version=$(npm --version)
+          if ! dpkg --compare-versions "$npm_version" ge 11.5.1; then
+            echo "::error::Trusted publishing requires npm 11.5.1 or newer. Found $npm_version."
+            exit 1
+          fi
           npm publish pending/*.tgz --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org
 
   verify-npm:
